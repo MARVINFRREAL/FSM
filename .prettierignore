@@ -1,0 +1,4 @@
+src/generated
+dist
+package-lock.json
+prisma/migrations

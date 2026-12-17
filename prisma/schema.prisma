@@ -1,0 +1,247 @@
+generator client {
+ provider = "prisma-client"
+ output = "../src/generated/prisma"
+ importFileExtension = "js"
+}
+datasource db {
+ provider = "sqlite"
+}
+
+model GuildConfig {
+ guildId String @id
+ settings Json @default("{}")
+ ticketCounter Int @default(0)
+ updatedAt DateTime @updatedAt
+}
+
+model Ticket {
+ id String @id @default(cuid())
+ guildId String
+ number Int
+ openerId String
+ category String
+ description String
+ channelId String? @unique
+ panelId String?
+ assigneeId String?
+ closedBy String?
+ state String @default("creating")
+ priority String @default("normal")
+ activeKey String? @unique
+ createdAt DateTime @default(now())
+ firstResponseAt DateTime?
+ closedAt DateTime?
+ lastActivity DateTime @default(now())
+ remindedAt DateTime?
+ participants TicketParticipant[]
+ notes TicketNote[]
+ ratings TicketRating[]
+ @@unique([guildId, number])
+ @@index([guildId, state, lastActivity])
+ @@index([guildId, openerId])
+}
+model TicketParticipant {
+ ticketId String
+ userId String
+ ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+ @@id([ticketId, userId])
+}
+model TicketNote {
+ id String @id @default(cuid())
+ ticketId String
+ authorId String
+ body String
+ createdAt DateTime @default(now())
+ ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+ @@index([ticketId, createdAt])
+}
+model TicketRating {
+ ticketId String
+ userId String
+ score Int
+ ticket Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+ @@id([ticketId, userId])
+}
+model RobloxVersion {
+ id String @id @default(cuid())
+ platform String
+ version String
+ previous String?
+ predecessor String @default("")
+ detectedAt DateTime @default(now())
+ @@unique([platform, predecessor, version])
+ @@index([platform, detectedAt])
+}
+model RobloxSubscription {
+ guildId String
+ platform String
+ userId String
+ @@id([guildId, platform, userId])
+}
+model Announcement {
+ id String @id @default(cuid())
+ guildId String
+ authorId String
+ kind String
+ channelId String
+ messageId String?
+ data Json
+ createdAt DateTime @default(now())
+ @@index([guildId, kind, createdAt])
+}
+model ScheduledMessage {
+ id String @id @default(cuid())
+ guildId String
+ channelId String
+ authorId String
+ kind String
+ data Json
+ dueAt DateTime
+ repeatMinutes Int?
+ state String @default("pending")
+ leaseUntil DateTime?
+ attempts Int @default(0)
+ messageId String?
+ @@index([state, dueAt])
+ @@index([guildId, state])
+}
+model AuditLog {
+ id String @id @default(cuid())
+ guildId String
+ actorId String?
+ action String
+ targetId String?
+ createdAt DateTime @default(now())
+ @@index([guildId, createdAt])
+ @@index([guildId, action, createdAt])
+}
+model ModerationCase {
+ id Int @id @default(autoincrement())
+ guildId String
+ actorId String
+ targetId String
+ action String
+ reason String
+ evidence String?
+ expiresAt DateTime?
+ state String @default("complete")
+ createdAt DateTime @default(now())
+ @@index([guildId, targetId, createdAt])
+ @@index([state, expiresAt])
+}
+model Warning {
+ id Int @id @default(autoincrement())
+ guildId String
+ userId String
+ caseId Int @unique
+ reason String
+ createdAt DateTime @default(now())
+ @@index([guildId, userId])
+}
+model StaffMember {
+ guildId String
+ userId String
+ responsibilities String @default("")
+ availability String @default("")
+ active Boolean @default(true)
+ joinedAt DateTime @default(now())
+ @@id([guildId, userId])
+}
+model RuleAcknowledgement {
+ guildId String
+ ruleId String
+ userId String
+ createdAt DateTime @default(now())
+ @@id([guildId, ruleId, userId])
+}
+model Application {
+ id String @id @default(cuid())
+ guildId String
+ userId String
+ program String
+ body String
+ status String @default("pending")
+ reviewerId String?
+ createdAt DateTime @default(now())
+ @@index([guildId, program, status])
+}
+model Suggestion {
+ id String @id @default(cuid())
+ guildId String
+ authorId String
+ channelId String
+ messageId String?
+ body String
+ status String @default("pending")
+ response String?
+ votes SuggestionVote[]
+ createdAt DateTime @default(now())
+ @@index([guildId, createdAt])
+}
+model SuggestionVote {
+ suggestionId String
+ userId String
+ value Int
+ suggestion Suggestion @relation(fields: [suggestionId], references: [id], onDelete: Cascade)
+ @@id([suggestionId, userId])
+}
+model Poll {
+ id String @id @default(cuid())
+ guildId String
+ channelId String
+ messageId String?
+ title String
+ options Json
+ anonymous Boolean @default(true)
+ multiple Boolean @default(false)
+ endsAt DateTime
+ closed Boolean @default(false)
+ votes PollVote[]
+ @@index([closed, endsAt])
+ @@index([guildId])
+}
+model PollVote {
+ pollId String
+ userId String
+ choices Json
+ poll Poll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+ @@id([pollId, userId])
+}
+model Giveaway {
+ id String @id @default(cuid())
+ guildId String
+ channelId String
+ messageId String?
+ prize String
+ requirementRoleId String?
+ winnerCount Int
+ winners Json @default("[]")
+ revision Int @default(0)
+ endsAt DateTime
+ state String @default("open")
+ entries GiveawayEntry[]
+ @@index([state, endsAt])
+ @@index([guildId])
+}
+model GiveawayEntry {
+ giveawayId String
+ userId String
+ giveaway Giveaway @relation(fields: [giveawayId], references: [id], onDelete: Cascade)
+ @@id([giveawayId, userId])
+}
+model RolePanel {
+ id String @id @default(cuid())
+ guildId String
+ title String
+ roles Json
+ exclusive Boolean @default(false)
+ maxSelections Int @default(5)
+ requiredRoleId String?
+ @@index([guildId])
+}
+model StatisticsChannel {
+ guildId String
+ metric String
+ channelId String @unique
+ @@id([guildId, metric])
+}
