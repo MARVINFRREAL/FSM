@@ -1,41 +1,14 @@
 {
   "name": "flux-fsm",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
   "type": "module",
-  "engines": {
-    "node": ">=24.17"
-  },
+  "description": "Flux server bot: status panel, welcome, moderation, tickets",
+  "engines": { "node": ">=20" },
   "scripts": {
-    "generate": "prisma generate",
-    "build": "tsc",
-    "start": "node dist/src/fsm.js",
-    "register": "node dist/src/register.js",
-    "test": "npm run build && node --test dist/tests/*.test.js",
-    "lint": "eslint .",
-    "format": "prettier --write ."
+    "start": "node src/index.js"
   },
   "dependencies": {
-    "@prisma/adapter-better-sqlite3": "^7.10.1",
-    "@prisma/client": "^7.10.1",
-    "discord.js": "^14.28.1",
-    "dotenv": "latest",
-    "pino": "latest"
-  },
-  "devDependencies": {
-    "@types/node": "^24.0.0",
-    "eslint": "latest",
-    "prettier": "latest",
-    "prisma": "^7.10.1",
-    "typescript": "latest",
-    "typescript-eslint": "latest"
-  },
-  "overrides": {
-    "@prisma/config": {
-      "effect": "3.22.6"
-    }
-  },
-  "allowScripts": {
-    "better-sqlite3": true
+    "discord.js": "^14.28.1"
   }
 }
