@@ -1,1 +1,1 @@
-cd /home/container/FSM && if [ ! -d node_modules ]; then npm ci --no-fund --no-audit; fi && if [ ! -f dist/src/fsm.js ]; then npm run generate && npm run build; fi && exec npm start
+cd /home/container/FSM && if [ ! -f .deps-ok ]; then NODE_OPTIONS=--max-old-space-size=256 npm ci --omit=dev --no-fund --no-audit && touch .deps-ok; fi && exec node dist/src/fsm.js
