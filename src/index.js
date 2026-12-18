@@ -10,6 +10,7 @@ import * as status from "./commands/status.js";
 import * as welcome from "./commands/welcome.js";
 import * as mod from "./commands/mod.js";
 import * as ticket from "./commands/ticket.js";
+import * as verify from "./commands/verify.js";
 
 try {
   process.loadEnvFile();
@@ -26,7 +27,7 @@ const client = new Client({
   ],
 });
 
-const entries = [status, welcome, mod, ticket];
+const entries = [status, welcome, mod, ticket, verify];
 const byName = new Collection(entries.map((entry) => [entry.data.name, entry]));
 
 client.once(Events.ClientReady, async (ready) => {
@@ -51,6 +52,8 @@ client.on(Events.InteractionCreate, async (interaction) => {
       if (entry) await entry.run(interaction);
     } else if (interaction.isButton() && interaction.customId.startsWith("ticket:")) {
       await ticket.button(interaction);
+    } else if (interaction.isButton() && interaction.customId.startsWith("verify:")) {
+      await verify.button(interaction);
     }
   } catch (error) {
     console.error(error);
